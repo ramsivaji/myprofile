@@ -1,13 +1,15 @@
-﻿import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { motion, useScroll, useSpring, MotionConfig } from "framer-motion";
 import {
-  ArrowRight, ArrowUpRight, BrainCircuit, Braces, CarFront, Check,
-  Copy, Database, Github, Globe2, Layers3, Linkedin, Mail, Menu, Moon,
-  Server, Sun, X
+  Award, Braces, BrainCircuit, CarFront, Check, ChevronDown, Copy,
+  Database, ExternalLink, FileText, Github, Globe2, HeartPulse, Linkedin,
+  Mail, Menu, Moon, Sun, X
 } from "lucide-react";
+import "@fontsource-variable/manrope";
 import "./styles.css";
 
+const email = "ramsivaji0@gmail.com";
+const gitHubUrl = "https://github.com/ramsivaji";
 const linkedInUrl = "https://www.linkedin.com/in/rama-sivaji-kaisarlla/";
 const certifications = [
   { title: "AWS Educate Machine Learning Foundations – Training Badge", issuer: "Amazon Web Services (AWS)", date: "Dec 2025" },
@@ -20,42 +22,54 @@ const certifications = [
 
 const projects = [
   {
-    number: "01", cover: "CarePoint", title: "Hospital Appointment & Patient Management", type: "BACKEND / REST API",
-    description: "A Django REST API for patient records and hospital scheduling. Role-based access controls who can view or update records, while filtering and pagination make them easier to find.",
-    tags: ["Python", "Django", "Django REST Framework", "PostgreSQL"], icon: Server,
-    link: "https://sivajicarepoint.netlify.app/", linkLabel: "Open live app", accent: "violet"
+    title: "CarePoint",
+    category: "Backend",
+    description: "A hospital management API for scheduling visits and managing patient records. Role-based permissions control who can read and update each record.",
+    tags: ["Python", "Django REST Framework", "PostgreSQL"],
+    link: "https://carepoint-hospital-pi.vercel.app/",
+    preview: CarePointPreview
   },
   {
-    number: "02", cover: "PDF Maker", title: "PDF Maker", type: "WEB APP / DOCUMENT TOOLS",
-    description: "A browser-based PDF converter with a FastAPI backend that handles document conversion.",
-    tags: ["Python", "FastAPI", "HTML", "CSS"], icon: Layers3,
-    link: "https://pdf-maker-chi.vercel.app/", linkLabel: "Open live app", accent: "blue"
+    title: "PDF Maker",
+    category: "Web App",
+    description: "A browser-based tool for converting documents to PDF. A FastAPI service handles the conversion and returns the finished file for download.",
+    tags: ["Python", "FastAPI", "HTML", "CSS"],
+    link: "https://pdf-maker-chi.vercel.app/",
+    preview: PdfPreview
   },
   {
-    number: "03", cover: "Road Vision", title: "Automated Road Damage Detection", type: "AI / COMPUTER VISION",
-    description: "An AI project that detects potholes and road cracks in drone imagery using YOLOv8 trained on the RDD2022 dataset to support more efficient road inspections.",
-    tags: ["Python", "YOLOv8"], icon: BrainCircuit,
-    link: null, linkLabel: "Project from resume", accent: "orange"
+    title: "Automated Road Damage Detection",
+    category: "AI / ML",
+    description: "A YOLOv8 model trained on the RDD2022 dataset to identify potholes and cracks in drone images.",
+    tags: ["Python", "YOLOv8"],
+    icon: BrainCircuit
   },
   {
-    number: "04", cover: "Discover South India", title: "AP & Telangana Tourism", type: "WEB / TOURISM",
-    description: "A React-based tourism website for exploring popular destinations across Andhra Pradesh and Telangana, with state selection, destination information, and a responsive interface.",
-    tags: ["React", "Vite", "TypeScript"], icon: Globe2,
-    link: "https://ramsivaji.github.io/discover-south-india/index.html", linkLabel: "Open live site", accent: "blue"
+    title: "AP & Telangana Tourism",
+    category: "Web App",
+    description: "A travel guide that lets visitors choose a state and explore destinations across Andhra Pradesh and Telangana.",
+    tags: ["React", "Vite", "TypeScript"],
+    link: "https://ramsivaji.github.io/discover-south-india/index.html",
+    icon: Globe2
   },
   {
-    number: "05", cover: "Student Records", title: "Student Management System", type: "DATABASE / CRUD APP",
-    description: "A desktop CRUD application to insert, update, delete, and view student records through a Tkinter interface connected to a MySQL database.",
-    tags: ["Python", "Tkinter", "MySQL"], icon: Database,
-    link: "https://github.com/ramsivaji/student-mangement-system-using-pdbc-and-mysql-database.", linkLabel: "View on GitHub", accent: "violet"
+    title: "Student Management System",
+    category: "Database",
+    description: "A desktop application for creating, editing, finding, and deleting student records in MySQL.",
+    tags: ["Python", "Tkinter", "MySQL"],
+    link: "https://github.com/ramsivaji/student-mangement-system-using-pdbc-and-mysql-database.",
+    icon: Database
   },
   {
-    number: "06", cover: "ESP32-CAM", title: "ESP32-CAM Car", type: "EMBEDDED / IOT",
-    description: "An ESP32-CAM car project concept combining a camera-enabled vehicle with Wi-Fi-based control and a pan–tilt servo setup to adjust the camera’s viewing direction.",
-    tags: ["ESP32-CAM", "Embedded Systems", "Wi-Fi", "Servo Motors"], icon: CarFront,
-    link: null, linkLabel: "Personal project", accent: "orange"
+    title: "ESP32-CAM Car",
+    category: "Embedded / IoT",
+    description: "A concept for a Wi-Fi controlled car with a camera that can pan and tilt using servo motors.",
+    tags: ["ESP32-CAM", "Wi-Fi", "Servo motors"],
+    icon: CarFront
   }
 ];
+
+const categories = ["All projects", ...new Set(projects.map(project => project.category))];
 
 const skills = [
   { title: "Programming Languages", logos: [{ name: "Python", file: "python" }, { name: "SQL", symbol: "database" }] },
@@ -65,187 +79,278 @@ const skills = [
   { title: "Tools & IDEs", logos: [{ name: "Git", file: "git" }, { name: "GitHub", file: "github" }, { name: "VS Code", file: "vscode" }, { name: "Jupyter", file: "jupyter" }] }
 ];
 
-function Reveal({ children, delay = 0, className = "" }) {
-  return <motion.div className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
-}
+const navigation = [
+  ["Projects", "#projects"], ["About", "#about"], ["Skills", "#skills"],
+  ["Internships", "#internships"], ["Certifications", "#certifications"]
+];
 
-function Portrait() {
+function Header({ dark, toggleTheme }) {
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef(null);
+
+  function closeOnEscape(event) {
+    if (open && event.key === "Escape") {
+      setOpen(false);
+      menuButton.current.focus();
+    }
+  }
+
   return (
-    <figure className="portrait">
-      <div className="portrait-frame">
-        <img src={`${import.meta.env.BASE_URL}rama-thinking.webp`} alt="Portrait of Rama Sivaji" fetchPriority="high" />
+    <header onKeyDown={closeOnEscape}>
+      <div className="wrap topbar">
+        <a className="brand" href="#home" onClick={() => setOpen(false)}>
+          <span aria-hidden="true">RS</span>Rama Sivaji
+        </a>
+        <nav id="navigation" className={open ? "open" : ""} aria-label="Main navigation">
+          {navigation.map(([name, href]) => (
+            <a href={href} key={href} onClick={() => setOpen(false)}>{name}</a>
+          ))}
+        </nav>
+        <div className="actions">
+          <button className="icon-button" aria-label="Dark mode" aria-pressed={dark} onClick={toggleTheme}>
+            {dark ? <Sun /> : <Moon />}
+          </button>
+          <a className="button contact-link" href="#contact" onClick={() => setOpen(false)}>Contact</a>
+          <button className="icon-button menu" ref={menuButton} aria-controls="navigation" aria-expanded={open}
+            aria-label="Toggle navigation" onClick={() => setOpen(!open)}>
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
       </div>
-      <figcaption><strong>Kaisarlla Rama Sivaji</strong><a href={linkedInUrl} target="_blank" rel="noreferrer" aria-label="Rama Sivaji on LinkedIn"><Linkedin size={20} /></a></figcaption>
-    </figure>
+    </header>
   );
 }
 
-function ProjectCover({ project }) {
-  const Icon = project.icon;
+function Hero() {
   return (
-    <div className={`project-cover cover-${project.number}`} aria-hidden="true">
-      <div className="cover-mark"><Icon strokeWidth={1.3} /></div>
-      <div className="cover-title">{project.cover}</div>
+    <section className="hero wrap" aria-labelledby="name">
+      <div className="intro">
+        <div className="availability">Open to full-time opportunities</div>
+        <h1 id="name">Rama Sivaji<span>.</span></h1>
+        <p className="role">Python Backend Developer</p>
+        <p className="summary">I build REST APIs and database-backed applications with Python, Django, and PostgreSQL. I also work with computer vision to detect road damage.</p>
+        <div className="actions">
+          <a className="button primary" href="#projects">View projects</a>
+          <a className="button" href="#contact"><Mail />Get in touch</a>
+        </div>
+        <div className="socials">
+          <a href={gitHubUrl} target="_blank" rel="noreferrer"><Github /> GitHub</a>
+          <a href={linkedInUrl} target="_blank" rel="noreferrer"><Linkedin /> LinkedIn</a>
+        </div>
+      </div>
+      <div className="portrait">
+        <div className="portrait-crop">
+          <img src="/rama-thinking.webp" alt="Rama Sivaji" width="720" height="1080" fetchPriority="high" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CarePointPreview() {
+  return (
+    <div className="preview care" aria-hidden="true">
+      <div className="clinic-window">
+        <div className="clinic-bar"><HeartPulse /> CarePoint</div>
+        <div className="clinic-body">
+          <div className="clinic-sidebar"><i /><i /><i /><i /></div>
+          <div className="clinic-data">
+            <strong>Patient records</strong>
+            {[1, 2, 3].map(row => <div key={row} className="record"><i /><i /><i /></div>)}
+          </div>
+        </div>
+      </div>
     </div>
+  );
+}
+
+function PdfPreview() {
+  return (
+    <div className="preview pdf" aria-hidden="true">
+      <div className="paper">
+        <FileText strokeWidth={1.6} />
+        <strong>PDF</strong>
+        <i /><i /><i />
+      </div>
+    </div>
+  );
+}
+
+function Project({ project }) {
+  const { title, link, description, tags, preview: Preview, icon: Icon } = project;
+  return (
+    <article className={Preview ? "featured" : "project-row"}>
+      {Preview ? <Preview /> : <div className="project-icon"><Icon /></div>}
+      <div className="project-info">
+        <h3>{title}</h3>
+        <p>{description}</p>
+        <ul className="tags">{tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
+      </div>
+      {link && (
+        <a className="project-link" href={link} target="_blank" rel="noreferrer">
+          {link.startsWith(gitHubUrl) ? "Source code" : "Live site"}
+          <span className="sr-only"> for {title}</span><ExternalLink />
+        </a>
+      )}
+    </article>
+  );
+}
+
+function Projects() {
+  const [category, setCategory] = useState(categories[0]);
+  const visible = projects.filter(project => category === categories[0] || project.category === category);
+  const featured = visible.filter(project => project.preview);
+  return (
+    <section className="projects section wrap" id="projects">
+      <div className="heading">
+        <h2>Selected projects</h2>
+        <label className="category">
+          <span className="sr-only">Filter projects</span>
+          <select value={category} onChange={event => setCategory(event.target.value)}>
+            {categories.map(name => <option key={name}>{name}</option>)}
+          </select>
+          <ChevronDown />
+        </label>
+      </div>
+      <p role="status" className="sr-only">{visible.length === 1 ? "1 project" : `${visible.length} projects`} shown</p>
+      {featured.length > 0 && (
+        <div className="highlights">{featured.map(project => <Project key={project.title} project={project} />)}</div>
+      )}
+      {visible.filter(project => !project.preview).map(project => <Project key={project.title} project={project} />)}
+    </section>
+  );
+}
+
+function Background() {
+  return (
+    <div className="wrap">
+      <section className="section split" id="about">
+        <h2>About me</h2>
+        <div className="bio">
+          <p>I’m Kaisarlla Rama Sivaji, a computer science graduate specializing in AI and machine learning. I’m looking for my first full-time role in Python backend development.</p>
+          <p>During my internships at Concentrix, I checked AI responses and customer records for accuracy. In my own software, I focus on how data enters a system, who can change it, and how to find it again.</p>
+        </div>
+      </section>
+      <section className="section split" id="skills">
+        <h2>Technical skills</h2>
+        <div>
+          {skills.map(group => (
+            <div className="skill-group" key={group.title}>
+              <h3>{group.title}</h3>
+              <ul className="tools">
+                {group.logos.map(logo => (
+                  <li key={logo.name}>
+                    <span aria-hidden="true">
+                      {logo.file ? <img src={`/tech-logos/${logo.file}.svg`} alt="" loading="lazy" /> :
+                        logo.symbol === "database" ? <Database /> : <Braces />}
+                    </span>
+                    {logo.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="section split" id="internships">
+        <h2>Internships<br /> &amp; education</h2>
+        <div className="timeline">
+          <article>
+            <div className="meta"><span>Internship</span>16 Feb 2026 – 15 Mar 2026</div>
+            <h3>Data Analyst</h3>
+            <strong>Concentrix · Apple AI · Hyderabad</strong>
+            <p>Evaluated AI responses against user prompts for accuracy and relevance. Recorded feedback and annotations for model evaluation.</p>
+          </article>
+          <article>
+            <div className="meta"><span>Internship</span>Dec 2025 – Mar 2026</div>
+            <h3>Research Analyst Intern</h3>
+            <strong>Concentrix · Procore · Hyderabad</strong>
+            <p>Verified and updated customer records in Salesforce, checking for missing information and inconsistent entries.</p>
+          </article>
+          <article>
+            <div className="meta"><span>Education</span>Sep 2021 – Jul 2025</div>
+            <h3>B.Tech in Computer Science Engineering (AI &amp; ML)</h3>
+            <strong>Malla Reddy College of Engineering · CGPA 7.0</strong>
+            <p>Sri Chaitanya Junior College (693 marks, 2019–2021) · Jasmine High School (CGPA 8.0, 2018–2019)</p>
+          </article>
+        </div>
+      </section>
+      <section className="section split" id="certifications">
+        <div>
+          <h2>Certifications</h2>
+          <a className="profile" href={linkedInUrl} target="_blank" rel="noreferrer"><Linkedin />LinkedIn profile</a>
+        </div>
+        <ul className="certificates">
+          {certifications.map(({ title, issuer, date }) => (
+            <li key={title}>
+              <Award aria-hidden="true" />
+              <div><strong>{title}</strong><p>{issuer}{date && ` · ${date}`}</p></div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function Contact() {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+  }
+
+  return (
+    <section className="contact" id="contact">
+      <div className="wrap section split">
+        <h2>Get in touch</h2>
+        <div>
+          <p>Hiring for a junior Python role or curious about a project?</p>
+          <div className="email">
+            <a href={`mailto:${email}`}>{email}</a>
+            <button className="icon-button" onClick={copyEmail} aria-label="Copy email address">
+              {copied ? <Check /> : <Copy />}
+            </button>
+            <span role="status">{copied && "Copied"}</span>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [light, setLight] = useState(true);
-  const [filter, setFilter] = useState("All");
-  const [copied, setCopied] = useState(false);
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
-
-  const categories = ["All", "Backend", "AI / ML", "Web App", "Database", "Embedded / IoT"];
-  const visibleProjects = projects.filter((p) => {
-    if (filter === "All") return true;
-    if (filter === "AI / ML") return p.type.includes("AI") || p.type.includes("COMPUTER");
-    if (filter === "Backend") return p.type.includes("BACKEND");
-    if (filter === "Database") return p.type.includes("DATABASE");
-    if (filter === "Embedded / IoT") return p.type.includes("EMBEDDED") || p.tags.includes("ESP32-CAM");
-    return p.type.includes("WEB") || p.type.includes("TOURISM") || p.type.includes("DOCUMENT");
-  });
-
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText("ramsivaji0@gmail.com");
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.location.href = "mailto:ramsivaji0@gmail.com";
-    }
-  }
-
-  const navLinks = [["Projects", "#projects"], ["Skills", "#skills"], ["Internships", "#internships"], ["Certifications", "#certifications"]];
-
+  const [dark, setDark] = useState(false);
   return (
-    <div className={light ? "app light" : "app"}>
-      <motion.div className="scroll-progress" style={{ scaleX }} />
-      <a className="skip-link" href="#projects">Skip to projects</a>
-      <header className="topbar">
-        <a className="brand" href="#home" aria-label="Rama Sivaji home"><span className="brand-mark">RS</span><span>Rama Sivaji</span></a>
-        <nav aria-label="Main navigation" className={menuOpen ? "nav-links open" : "nav-links"}>
-          {navLinks.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
-        </nav>
-        <div className="nav-actions">
-          <button className="icon-button theme-toggle" onClick={() => setLight(!light)} aria-label="Toggle theme">{light ? <Moon size={17} /> : <Sun size={17} />}</button>
-          <a className="nav-cta" href="#contact">Let's talk <ArrowUpRight size={15} /></a>
-          <button className="icon-button menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
-        </div>
-      </header>
-
+    <div className={dark ? "app dark" : "app"} id="home">
+      <a className="skip" href="#projects">Skip to projects</a>
+      <Header dark={dark} toggleTheme={() => setDark(!dark)} />
       <main>
-        <section className="hero section-wrap" id="home">
-          <div className="hero-copy">
-            <motion.div className="availability" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }}><span className="status-dot" /> Open to my first full-time role <span className="availability-line" /></motion.div>
-            <motion.h1 initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .25, duration: .7 }}>
-              Python backend<br /><em>developer.</em>
-            </motion.h1>
-
-            <motion.p className="hero-description" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .45 }}>
-              I’m <strong>Rama Sivaji</strong>, a computer science graduate. I build Django APIs, design PostgreSQL databases, and use computer vision to detect road damage.
-            </motion.p>
-            <motion.div className="hero-buttons" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .55 }}>
-              <a className="button button-primary" href="#projects">View projects</a>
-              <a className="button button-ghost" href="#contact"><Mail size={16} /> Get in touch</a>
-            </motion.div>
-          </div>
-          <Portrait />
-        </section>
-        <div className="stack-strip section-wrap" aria-label="Core technologies">
-          {["Python", "Django", "PostgreSQL", "Flask", "Git"].map(name => (
-            <span key={name}><img alt="" src={`${import.meta.env.BASE_URL}tech-logos/${name.toLowerCase()}.svg`} />{name}</span>
-          ))}
-        </div>
-
-
-        <section className="section-wrap projects-section" id="projects">
-          <div className="section-heading-row">
-            <h2>Selected work<span>.</span></h2>
-            <a className="text-link" href="https://github.com/ramsivaji" target="_blank" rel="noreferrer"><Github size={17} /> GitHub profile</a>
-          </div>
-          <div className="filters" aria-label="Project categories">
-            {categories.map(category => (
-              <button key={category} aria-pressed={filter === category} onClick={() => setFilter(category)}>
-                {filter === category && <motion.span aria-hidden="true" className="filter-pill" layoutId="selected-category" transition={{ type: "spring", stiffness: 430, damping: 36 }} />}
-                {category}
-              </button>
-            ))}
-          </div>
-          <div className="projects-grid">
-            {visibleProjects.map((project, i) => (
-              <Reveal key={project.number} delay={Math.min(i, 2) * .06} className={project.number === "01" && filter === "All" ? "project-card featured" : "project-card"}>
-                <ProjectCover project={project} />
-                <div className="project-content">
-                  <small>{project.type}</small>
-                  <h3>{project.title}</h3>
-                  <p>{project.description}</p>
-                  <div className="tag-row">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-                  {project.link && <a className="project-link" href={project.link} target="_blank" rel="noreferrer">{project.linkLabel} <ArrowUpRight size={16} /></a>}
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        <section className="section-wrap about-section" id="about">
-          <Reveal><div className="section-kicker"><span>ABOUT ME</span><span className="kicker-line" /></div></Reveal>
-          <div className="about-grid">
-            <Reveal className="about-heading"><h2>From data analysis<br /><span className="muted-heading">to backend development.</span></h2></Reveal>
-            <Reveal delay={.12} className="about-body"><p>I’m Kaisarlla Rama Sivaji, a B.Tech Computer Science (AI & ML) graduate and Python Backend Developer. My focus is building RESTful APIs, database-backed applications, and useful software with Django and Python.</p><p>During my internships at Concentrix, I reviewed AI responses for Apple AI and checked Salesforce records for Procore. That attention to data quality carries into my own work on validation, permissions, and database queries.</p><a href="#contact" className="text-link">Get in touch <ArrowRight size={16} /></a></Reveal>
-          </div>
-        </section>
-
-        <section className="section-wrap skills-section" id="skills">
-          <Reveal><div className="section-kicker"><span>TOOLKIT</span><span className="kicker-line" /></div><div className="section-heading-row"><h2>Tools of the trade<span className="gradient-text">.</span></h2><p>Languages, frameworks, and tools I use in my projects.</p></div></Reveal>
-          <div className="skills-grid">{skills.map((skill, i) => <Reveal key={skill.title} delay={i * .06} className="skill-card"><div className="skill-card-heading"><h3>{skill.title}</h3></div><div className="skill-logo-row">{skill.logos.map((logo) => <div className="skill-logo-item" key={logo.name} title={logo.name}><div className={`tech-logo tech-logo-${logo.name.toLowerCase().replaceAll(" ", "-")}`} role="img" aria-label={`${logo.name} logo`}>{logo.file ? <img src={`${import.meta.env.BASE_URL}tech-logos/${logo.file}.svg`} alt="" /> : logo.symbol === "database" ? <Database size={25} strokeWidth={2.1} /> : <Braces size={25} strokeWidth={2.1} />}</div><span className="tech-logo-name">{logo.name}</span></div>)}</div></Reveal>)}</div>
-        </section>
-
-        <section className="section-wrap experience-section" id="internships">
-          <Reveal><div className="section-heading-row"><h2>Internships & education<span className="gradient-text">.</span></h2></div></Reveal>
-          <div className="timeline">
-            <Reveal className="timeline-item">
-              <div className="timeline-marker"><span /></div>
-              <div className="timeline-date">16 FEB 2026 — 15 MAR 2026</div>
-              <div className="timeline-main">
-                <div>
-                  <h3>Data Analyst</h3>
-                  <p className="timeline-org">Concentrix &nbsp;·&nbsp; <span className="timeline-client">Apple AI</span> &nbsp;·&nbsp; Hyderabad</p>
-                </div>
-                <span className="timeline-pill">INTERNSHIP</span>
-              </div>
-              <ul className="timeline-bullets">
-                <li>Reviewed AI-generated responses from Apple's AI system and evaluated them for accuracy, relevance, and overall quality.</li>
-                <li>Analyzed user prompts and AI-generated outputs to support model evaluation and improve real-world performance.</li>
-                <li>Maintained consistent feedback and annotations to help improve the reliability and quality of AI-generated responses.</li>
-              </ul>
-            </Reveal>
-            <Reveal delay={.1} className="timeline-item"><div className="timeline-marker"><span /></div><div className="timeline-date">DEC 2025 — MAR 2026</div><div className="timeline-main"><div><h3>Research Analyst Intern</h3><p className="timeline-org">Concentrix &nbsp;·&nbsp; <span className="timeline-client">Procore</span> &nbsp;·&nbsp; Hyderabad</p></div><span className="timeline-pill">INTERNSHIP</span></div><ul className="timeline-bullets"><li>Updated and maintained client information in Salesforce CRM for the Procore client.</li><li>Reviewed and verified client records to ensure data accuracy, consistency, and completeness.</li><li>Organized and managed CRM data to support efficient record keeping and client information management.</li></ul></Reveal>
-            <Reveal delay={.12} className="timeline-item"><div className="timeline-marker"><span /></div><div className="timeline-date">SEP 2021 — JUL 2025</div><div className="timeline-main"><div><h3>B.Tech — Computer Science Engineering (AI & ML)</h3><p className="timeline-org">Malla Reddy College of Engineering · CGPA 7.0</p></div><span className="timeline-pill">EDUCATION</span></div><p className="timeline-description">Sri Chaitanya Junior College (693 marks, 2019–2021) · Jasmine High School (CGPA 8.0, 2018–2019).</p></Reveal>
-          </div>
-          <section className="certifications-strip" id="certifications" aria-labelledby="certifications-heading">
-            <div className="section-heading-row">
-              <h2 id="certifications-heading">Certifications<span>.</span></h2>
-              <a className="text-link" href={linkedInUrl} target="_blank" rel="noreferrer"><Linkedin size={17} /> LinkedIn profile</a>
-            </div>
-            <ul className="certification-list">
-              {certifications.map(({ title, issuer, date }) => (
-                <li key={title}>
-                  <strong>{title}</strong>
-                  <span>{issuer}{date && ` · ${date}`}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </section>
-
-        <section className="contact-section" id="contact"><div className="section-wrap contact-wrap"><Reveal><div className="section-kicker"><span>CONTACT</span><span className="kicker-line" /></div><div className="contact-grid"><div><h2>Get in touch<span>.</span></h2><p>I’m looking for my first full-time Python backend role. Get in touch to discuss an opening or one of my projects.</p><div className="contact-buttons"><a className="button button-primary" href="mailto:ramsivaji0@gmail.com">Send me an email <ArrowUpRight size={16} /></a><button className="button button-ghost" onClick={copyEmail}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? "Copied!" : "Copy email"}</button></div></div><div className="contact-card"><div className="contact-card-top"><span className="status-dot" /> CURRENTLY OPEN TO WORK</div><div className="contact-detail"><span className="contact-detail-icon"><Mail size={18} /></span><div><small>EMAIL</small><strong>ramsivaji0@gmail.com</strong></div><button onClick={copyEmail} aria-label="Copy email">{copied ? <Check size={16} /> : <Copy size={16} />}</button></div><a className="contact-detail contact-link" href="https://github.com/ramsivaji" target="_blank" rel="noreferrer"><span className="contact-detail-icon"><Github size={18} /></span><div><small>GITHUB</small><strong>github.com/ramsivaji</strong></div><ArrowUpRight size={16} /></a><a className="contact-detail contact-link" href={linkedInUrl} target="_blank" rel="noreferrer"><span className="contact-detail-icon"><Linkedin size={18} /></span><div><small>LINKEDIN</small><strong>Rama Sivaji Kaisarlla</strong></div><ArrowUpRight size={16} /></a></div></div></Reveal></div></section>
+        <Hero />
+        <Projects />
+        <Background />
+        <Contact />
       </main>
-      <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">RS</span><span>Rama Sivaji</span></a><a href="#home" className="back-top">BACK TO TOP ↑</a></footer>
+      <footer className="wrap">
+        <span>Kaisarlla Rama Sivaji</span>
+        <a href="#home">Back to top</a>
+      </footer>
     </div>
   );
 }
 
-createRoot(document.getElementById("root")).render(<React.StrictMode><MotionConfig reducedMotion="user"><App /></MotionConfig></React.StrictMode>);
+createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);

@@ -1,6 +1,6 @@
 # Rama Sivaji — React Portfolio
 
-A frontend portfolio for a computer science graduate seeking an entry-level Python backend role. Built with React, Vite, Framer Motion, and Lucide.
+A frontend portfolio for a computer science graduate seeking an entry-level Python backend role. Built with React, Vite, CSS animations, and Lucide.
 
 ## Local development
 
