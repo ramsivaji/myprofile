@@ -2,7 +2,7 @@
 import { createRoot } from "react-dom/client";
 import { motion, useScroll, useSpring, MotionConfig } from "framer-motion";
 import {
-  ArrowRight, ArrowUpRight, BrainCircuit, Braces, CarFront, Check, Code2,
+  ArrowRight, ArrowUpRight, BrainCircuit, Braces, CarFront, Check,
   Copy, Database, Github, Globe2, Layers3, Linkedin, Mail, Menu, Moon,
   Server, Sun, X
 } from "lucide-react";
@@ -21,13 +21,13 @@ const certifications = [
 const projects = [
   {
     number: "01", cover: "CarePoint", title: "Hospital Appointment & Patient Management", type: "BACKEND / REST API",
-    description: "A backend system for managing patients, doctors, appointments, and medical records, with authentication, role-based access, validation, search, filtering, pagination, and PostgreSQL integration.",
+    description: "A Django REST API for patient records and hospital scheduling. Role-based access controls who can view or update records, while filtering and pagination make them easier to find.",
     tags: ["Python", "Django", "Django REST Framework", "PostgreSQL"], icon: Server,
     link: "https://sivajicarepoint.netlify.app/", linkLabel: "Open live app", accent: "violet"
   },
   {
     number: "02", cover: "PDF Maker", title: "PDF Maker", type: "WEB APP / DOCUMENT TOOLS",
-    description: "A browser-based PDF conversion tool with a frontend and Python backend, organized into separate application components.",
+    description: "A browser-based PDF converter with a FastAPI backend that handles document conversion.",
     tags: ["Python", "FastAPI", "HTML", "CSS"], icon: Layers3,
     link: "https://pdf-maker-chi.vercel.app/", linkLabel: "Open live app", accent: "blue"
   },
@@ -69,20 +69,13 @@ function Reveal({ children, delay = 0, className = "" }) {
   return <motion.div className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
 }
 
-function StackGraphic() {
+function Portrait() {
   return (
-    <figure className="stack-graphic" aria-label="Backend stack illustration showing Python, Django, and PostgreSQL">
-      <div className="stack-stage" aria-hidden="true">
-        <div className="stack-shadow" />
-        {["storage", "framework", "language"].map((layer) => (
-          <div key={layer} className={`stack-layer ${layer}`}>
-            <div className="stack-plane">{layer === "language" && <Code2 strokeWidth={1.35} />}</div>
-          </div>
-        ))}
-        <span className="stack-label label-language">Python</span>
-        <span className="stack-label label-framework">Django</span>
-        <span className="stack-label label-storage">PostgreSQL</span>
+    <figure className="portrait">
+      <div className="portrait-frame">
+        <img src={`${import.meta.env.BASE_URL}rama-thinking.webp`} alt="Portrait of Rama Sivaji" fetchPriority="high" />
       </div>
+      <figcaption><strong>Kaisarlla Rama Sivaji</strong><a href={linkedInUrl} target="_blank" rel="noreferrer" aria-label="Rama Sivaji on LinkedIn"><Linkedin size={20} /></a></figcaption>
     </figure>
   );
 }
@@ -99,7 +92,7 @@ function ProjectCover({ project }) {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [light, setLight] = useState(false);
+  const [light, setLight] = useState(true);
   const [filter, setFilter] = useState("All");
   const [copied, setCopied] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -125,7 +118,7 @@ function App() {
     }
   }
 
-  const navLinks = [["Projects", "#projects"], ["About", "#about"], ["Skills", "#skills"], ["Contact", "#contact"]];
+  const navLinks = [["Projects", "#projects"], ["Skills", "#skills"], ["Internships", "#internships"], ["Certifications", "#certifications"]];
 
   return (
     <div className={light ? "app light" : "app"}>
@@ -148,18 +141,18 @@ function App() {
           <div className="hero-copy">
             <motion.div className="availability" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }}><span className="status-dot" /> Open to my first full-time role <span className="availability-line" /></motion.div>
             <motion.h1 initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .25, duration: .7 }}>
-              Rama <em>Sivaji.</em>
+              Python backend<br /><em>developer.</em>
             </motion.h1>
 
             <motion.p className="hero-description" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .45 }}>
-              I’m a <strong>computer science graduate</strong> focused on Python backend development. I build REST APIs, database-backed applications, and computer vision projects.
+              I’m <strong>Rama Sivaji</strong>, a computer science graduate. I build Django APIs, design PostgreSQL databases, and use computer vision to detect road damage.
             </motion.p>
             <motion.div className="hero-buttons" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .55 }}>
               <a className="button button-primary" href="#projects">View projects</a>
               <a className="button button-ghost" href="#contact"><Mail size={16} /> Get in touch</a>
             </motion.div>
           </div>
-          <StackGraphic />
+          <Portrait />
         </section>
         <div className="stack-strip section-wrap" aria-label="Core technologies">
           {["Python", "Django", "PostgreSQL", "Flask", "Git"].map(name => (
@@ -183,7 +176,7 @@ function App() {
           </div>
           <div className="projects-grid">
             {visibleProjects.map((project, i) => (
-              <Reveal key={project.number} delay={Math.min(i, 2) * .06} className="project-card">
+              <Reveal key={project.number} delay={Math.min(i, 2) * .06} className={project.number === "01" && filter === "All" ? "project-card featured" : "project-card"}>
                 <ProjectCover project={project} />
                 <div className="project-content">
                   <small>{project.type}</small>
@@ -200,8 +193,8 @@ function App() {
         <section className="section-wrap about-section" id="about">
           <Reveal><div className="section-kicker"><span>ABOUT ME</span><span className="kicker-line" /></div></Reveal>
           <div className="about-grid">
-            <Reveal className="about-heading"><h2>Curious mind.<br /><span className="muted-heading">Practical builder.</span></h2></Reveal>
-            <Reveal delay={.12} className="about-body"><p>I’m Kaisarlla Rama Sivaji, a B.Tech Computer Science (AI & ML) graduate and Python Backend Developer. My focus is building RESTful APIs, database-backed applications, and useful software with Django and Python.</p><p>My projects include a hospital appointment and patient management API, a PDF conversion web app, and an image-based road damage detection system. I value clear code, reliable data handling, and practical solutions.</p><a href="#contact" className="text-link">Get in touch <ArrowRight size={16} /></a></Reveal>
+            <Reveal className="about-heading"><h2>From data analysis<br /><span className="muted-heading">to backend development.</span></h2></Reveal>
+            <Reveal delay={.12} className="about-body"><p>I’m Kaisarlla Rama Sivaji, a B.Tech Computer Science (AI & ML) graduate and Python Backend Developer. My focus is building RESTful APIs, database-backed applications, and useful software with Django and Python.</p><p>During my internships at Concentrix, I reviewed AI responses for Apple AI and checked Salesforce records for Procore. That attention to data quality carries into my own work on validation, permissions, and database queries.</p><a href="#contact" className="text-link">Get in touch <ArrowRight size={16} /></a></Reveal>
           </div>
         </section>
 
@@ -210,8 +203,8 @@ function App() {
           <div className="skills-grid">{skills.map((skill, i) => <Reveal key={skill.title} delay={i * .06} className="skill-card"><div className="skill-card-heading"><h3>{skill.title}</h3></div><div className="skill-logo-row">{skill.logos.map((logo) => <div className="skill-logo-item" key={logo.name} title={logo.name}><div className={`tech-logo tech-logo-${logo.name.toLowerCase().replaceAll(" ", "-")}`} role="img" aria-label={`${logo.name} logo`}>{logo.file ? <img src={`${import.meta.env.BASE_URL}tech-logos/${logo.file}.svg`} alt="" /> : logo.symbol === "database" ? <Database size={25} strokeWidth={2.1} /> : <Braces size={25} strokeWidth={2.1} />}</div><span className="tech-logo-name">{logo.name}</span></div>)}</div></Reveal>)}</div>
         </section>
 
-        <section className="section-wrap experience-section">
-          <Reveal><div className="section-heading-row"><h2>Internship & education<span className="gradient-text">.</span></h2></div></Reveal>
+        <section className="section-wrap experience-section" id="internships">
+          <Reveal><div className="section-heading-row"><h2>Internships & education<span className="gradient-text">.</span></h2></div></Reveal>
           <div className="timeline">
             <Reveal className="timeline-item">
               <div className="timeline-marker"><span /></div>
@@ -248,7 +241,7 @@ function App() {
           </section>
         </section>
 
-        <section className="contact-section" id="contact"><div className="section-wrap contact-wrap"><Reveal><div className="section-kicker"><span>CONTACT</span><span className="kicker-line" /></div><div className="contact-grid"><div><h2>Have an idea?<br /><span className="gradient-text">Let's make it real.</span></h2><p>I’m looking for my first full-time Python backend role. Get in touch to discuss an opening or one of my projects.</p><div className="contact-buttons"><a className="button button-primary" href="mailto:ramsivaji0@gmail.com">Send me an email <ArrowUpRight size={16} /></a><button className="button button-ghost" onClick={copyEmail}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? "Copied!" : "Copy email"}</button></div></div><div className="contact-card"><div className="contact-card-top"><span className="status-dot" /> CURRENTLY OPEN TO WORK</div><div className="contact-detail"><span className="contact-detail-icon"><Mail size={18} /></span><div><small>EMAIL</small><strong>ramsivaji0@gmail.com</strong></div><button onClick={copyEmail} aria-label="Copy email">{copied ? <Check size={16} /> : <Copy size={16} />}</button></div><a className="contact-detail contact-link" href="https://github.com/ramsivaji" target="_blank" rel="noreferrer"><span className="contact-detail-icon"><Github size={18} /></span><div><small>GITHUB</small><strong>github.com/ramsivaji</strong></div><ArrowUpRight size={16} /></a><a className="contact-detail contact-link" href={linkedInUrl} target="_blank" rel="noreferrer"><span className="contact-detail-icon"><Linkedin size={18} /></span><div><small>LINKEDIN</small><strong>Rama Sivaji Kaisarlla</strong></div><ArrowUpRight size={16} /></a></div></div></Reveal></div></section>
+        <section className="contact-section" id="contact"><div className="section-wrap contact-wrap"><Reveal><div className="section-kicker"><span>CONTACT</span><span className="kicker-line" /></div><div className="contact-grid"><div><h2>Get in touch<span>.</span></h2><p>I’m looking for my first full-time Python backend role. Get in touch to discuss an opening or one of my projects.</p><div className="contact-buttons"><a className="button button-primary" href="mailto:ramsivaji0@gmail.com">Send me an email <ArrowUpRight size={16} /></a><button className="button button-ghost" onClick={copyEmail}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? "Copied!" : "Copy email"}</button></div></div><div className="contact-card"><div className="contact-card-top"><span className="status-dot" /> CURRENTLY OPEN TO WORK</div><div className="contact-detail"><span className="contact-detail-icon"><Mail size={18} /></span><div><small>EMAIL</small><strong>ramsivaji0@gmail.com</strong></div><button onClick={copyEmail} aria-label="Copy email">{copied ? <Check size={16} /> : <Copy size={16} />}</button></div><a className="contact-detail contact-link" href="https://github.com/ramsivaji" target="_blank" rel="noreferrer"><span className="contact-detail-icon"><Github size={18} /></span><div><small>GITHUB</small><strong>github.com/ramsivaji</strong></div><ArrowUpRight size={16} /></a><a className="contact-detail contact-link" href={linkedInUrl} target="_blank" rel="noreferrer"><span className="contact-detail-icon"><Linkedin size={18} /></span><div><small>LINKEDIN</small><strong>Rama Sivaji Kaisarlla</strong></div><ArrowUpRight size={16} /></a></div></div></Reveal></div></section>
       </main>
       <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">RS</span><span>Rama Sivaji</span></a><a href="#home" className="back-top">BACK TO TOP ↑</a></footer>
     </div>
