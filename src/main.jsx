@@ -160,15 +160,10 @@ function Hero() {
             <a href={linkedInUrl} target="_blank" rel="noreferrer"><Linkedin /> LinkedIn</a>
           </div>
         </div>
-        <div className="portrait">
-          <div className="portrait-crop">
-            <img src={`${import.meta.env.BASE_URL}rama-thinking.webp`} alt="Rama Sivaji" width="720" height="1080" fetchpriority="high" />
-          </div>
-        </div>
+        <dl className="facts">
+          {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
       </div>
-      <dl className="facts">
-        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-      </dl>
     </section>
   );
 }
