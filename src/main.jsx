@@ -162,7 +162,7 @@ function Hero() {
         </div>
         <div className="portrait">
           <div className="portrait-crop">
-            <img src="/rama-thinking.webp" alt="Rama Sivaji" width="720" height="1080" fetchpriority="high" />
+            <img src={`${import.meta.env.BASE_URL}rama-thinking.webp`} alt="Rama Sivaji" width="720" height="1080" fetchpriority="high" />
           </div>
         </div>
       </div>
@@ -299,7 +299,7 @@ function Background() {
                 {group.logos.map(logo => (
                   <li key={logo.name}>
                     <span aria-hidden="true">
-                      {logo.file ? <img src={`/tech-logos/${logo.file}.svg`} alt="" loading="lazy" /> :
+                      {logo.file ? <img src={`${import.meta.env.BASE_URL}tech-logos/${logo.file}.svg`} alt="" loading="lazy" /> :
                         logo.symbol === "database" ? <Database /> : <Braces />}
                     </span>
                     {logo.name}

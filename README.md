@@ -23,3 +23,7 @@ npm run preview
 ```
 
 For a manual Netlify deployment, upload the generated `dist` folder.
+
+## GitHub Pages
+
+Every push to `main` runs `.github/workflows/pages.yml`, which builds the site for the `/myprofile/` path and publishes it to https://ramsivaji.github.io/myprofile/. In the repository's Pages settings, **Source** must be set to **GitHub Actions**.
