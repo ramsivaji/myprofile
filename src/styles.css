@@ -148,7 +148,7 @@ h3 { font-size: 1.2rem; letter-spacing: -.02em; line-height: 1.35; font-weight: 
 }
 .filters button:hover { border-color: var(--blue); color: var(--blue); }
 .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.project-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
+.project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
 .card {
   display: flex;
   flex-direction: column;
@@ -212,6 +212,23 @@ h3 { font-size: 1.2rem; letter-spacing: -.02em; line-height: 1.35; font-weight: 
 .paper strong { display: block; margin: 1cqw 0 3cqw; font-size: 5cqw; line-height: 1; }
 .paper i { margin-top: 1.5cqw; background: #efded9; }
 .paper i:last-child { width: 60%; }
+.tourism { background: linear-gradient(130deg,#dcefdc,#a9d2b6); }
+.postcard {
+  grid-area: 1 / 1;
+  width: 41%;
+  padding: 1.6cqw 1.6cqw 2cqw;
+  border-radius: 1.6cqw;
+  background: #fff;
+  color: #1d4a3a;
+  box-shadow: 0 3cqw 6cqw #23503d38;
+  transform: translate(-21.5cqw, -1cqw) rotate(-6deg);
+  transition: transform .45s cubic-bezier(.22,1,.36,1);
+}
+.postcard + .postcard { transform: translate(21.5cqw, 2cqw) rotate(5deg); }
+.featured:hover .postcard { transform: translate(-22cqw, -2cqw) rotate(-3deg); }
+.featured:hover .postcard + .postcard { transform: translate(22cqw, 1cqw) rotate(2deg); }
+.postcard svg { display: block; width: 100%; height: auto; border-radius: .8cqw; }
+.postcard strong { display: block; margin-top: 1.6cqw; font-size: 3.2cqw; line-height: 1.3; text-align: center; }
 .featured h3 { font-size: 1.45rem; }
 .project-info { display: flex; flex-direction: column; flex: 1; }
 .project-info p, .bio, .timeline p, .contact p, .certificates p { color: var(--body); line-height: 1.75; }
@@ -286,6 +303,7 @@ footer { padding-block: 22px; border-top: 1px solid var(--line); }
   }
   nav a { padding: 12px; }
   .hero { gap: 3%; }
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split { grid-template-columns: 34% 1fr; gap: 4%; }
 }
 @media (max-width: 740px) {

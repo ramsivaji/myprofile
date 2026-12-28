@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight, Award, Braces, BrainCircuit, CarFront, Check, Copy,
-  Database, ExternalLink, FileText, Github, Globe2, HeartPulse, Linkedin,
+  Database, ExternalLink, FileText, Github, HeartPulse, Linkedin,
   Mail, Menu, Moon, Sun, X
 } from "lucide-react";
 import "@fontsource-variable/manrope";
@@ -38,19 +38,19 @@ const projects = [
     preview: PdfPreview
   },
   {
-    title: "Automated Road Damage Detection",
-    category: "AI / ML",
-    description: "A YOLOv8 model trained on the RDD2022 dataset to identify potholes and cracks in drone images.",
-    tags: ["Python", "YOLOv8"],
-    icon: BrainCircuit
-  },
-  {
     title: "AP & Telangana Tourism",
     category: "Web App",
     description: "A travel guide that lets visitors choose a state and explore destinations across Andhra Pradesh and Telangana.",
     tags: ["React", "Vite", "TypeScript"],
     link: "https://ramsivaji.github.io/discover-south-india/index.html",
-    icon: Globe2
+    preview: TourismPreview
+  },
+  {
+    title: "Automated Road Damage Detection",
+    category: "AI / ML",
+    description: "A YOLOv8 model trained on the RDD2022 dataset to identify potholes and cracks in drone images.",
+    tags: ["Python", "YOLOv8"],
+    icon: BrainCircuit
   },
   {
     title: "Student Management System",
@@ -197,6 +197,42 @@ function PdfPreview() {
         <FileText strokeWidth={1.6} />
         <strong>PDF</strong>
         <i /><i /><i />
+      </div>
+    </div>
+  );
+}
+
+function TourismPreview() {
+  return (
+    <div className="preview tourism" aria-hidden="true">
+      <div className="postcard">
+        <svg viewBox="0 0 100 68">
+          <rect width="100" height="68" fill="#ffe3b8" />
+          <circle cx="76" cy="20" r="9" fill="#f5993f" />
+          <path d="M0 50 20 34 38 48 62 36 100 52V68H0z" fill="#86b69a" />
+          <path d="M0 58q50-10 100 0v10H0z" fill="#2f7a5a" />
+          <g fill="#b5533a">
+            <path d="M46 13h8v5h-8zM42 19h16l1 8H41zM39 28h22l1 9H38zM36 38h28l1 9H35zM32 48h36v12H32z" />
+          </g>
+          <path d="M46 60v-7q4-5 8 0v7z" fill="#5f2a20" />
+          <path d="M50 8v5" stroke="#d99a2b" strokeWidth="2" />
+        </svg>
+        <strong>Andhra Pradesh</strong>
+      </div>
+      <div className="postcard">
+        <svg viewBox="0 0 100 68">
+          <rect width="100" height="68" fill="#cfe8ee" />
+          <circle cx="22" cy="18" r="7" fill="#fff6d8" />
+          <path d="M0 52 24 42 50 50 78 40 100 50V68H0z" fill="#8dbba6" />
+          <path d="M0 60h100v8H0z" fill="#3b7f68" />
+          <g fill="#d8a95c">
+            <path d="M28 18h6v43h-6zM66 18h6v43h-6zM42 24h4v12h-4zM54 24h4v12h-4z" />
+            <path d="M27 18q0-6 4-8 4 2 4 8zM65 18q0-6 4-8 4 2 4 8zM41 24q0-4 3-6 3 2 3 6zM53 24q0-4 3-6 3 2 3 6z" />
+            <path d="M34 34h32v27h-7V50q-9-12-18 0v11h-7z" />
+          </g>
+          <path d="M26 30h10M64 30h10M34 38h32" stroke="#a87832" strokeWidth="1.5" />
+        </svg>
+        <strong>Telangana</strong>
       </div>
     </div>
   );
