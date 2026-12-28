@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Award, Braces, BrainCircuit, CarFront, Check, ChevronDown, Copy,
+  ArrowRight, Award, Braces, BrainCircuit, CarFront, Check, Copy,
   Database, ExternalLink, FileText, Github, Globe2, HeartPulse, Linkedin,
   Mail, Menu, Moon, Sun, X
 } from "lucide-react";
@@ -84,8 +84,28 @@ const navigation = [
   ["Internships", "#internships"], ["Certifications", "#certifications"]
 ];
 
+const facts = [
+  ["Degree", "B.Tech, Computer Science (AI & ML)"],
+  ["Experience", "Two internships at Concentrix"],
+  ["Core stack", "Python, Django, PostgreSQL"]
+];
+
+function useActiveSection() {
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      const current = entries.find(entry => entry.isIntersecting);
+      if (current) setActive(`#${current.target.id}`);
+    }, { rootMargin: "-25% 0px -74% 0px" });
+    document.querySelectorAll("main section[id]").forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+  return active;
+}
+
 function Header({ dark, toggleTheme }) {
   const [open, setOpen] = useState(false);
+  const active = useActiveSection();
   const menuButton = useRef(null);
 
   function closeOnEscape(event) {
@@ -103,7 +123,8 @@ function Header({ dark, toggleTheme }) {
         </a>
         <nav id="navigation" className={open ? "open" : ""} aria-label="Main navigation">
           {navigation.map(([name, href]) => (
-            <a href={href} key={href} onClick={() => setOpen(false)}>{name}</a>
+            <a href={href} key={href} aria-current={active === href ? "location" : undefined}
+              onClick={() => setOpen(false)}>{name}</a>
           ))}
         </nav>
         <div className="actions">
@@ -123,26 +144,31 @@ function Header({ dark, toggleTheme }) {
 
 function Hero() {
   return (
-    <section className="hero wrap" aria-labelledby="name">
-      <div className="intro">
-        <div className="availability">Open to full-time opportunities</div>
-        <h1 id="name">Rama Sivaji<span>.</span></h1>
-        <p className="role">Python Backend Developer</p>
-        <p className="summary">I build REST APIs and database-backed applications with Python, Django, and PostgreSQL. I also work with computer vision to detect road damage.</p>
-        <div className="actions">
-          <a className="button primary" href="#projects">View projects</a>
-          <a className="button" href="#contact"><Mail />Get in touch</a>
+    <section className="wrap" id="intro" aria-labelledby="name">
+      <div className="hero">
+        <div className="intro">
+          <div className="availability">Open to full-time opportunities</div>
+          <h1 id="name">Rama Sivaji</h1>
+          <p className="role">Python Backend Developer</p>
+          <p className="summary">I build REST APIs and database-backed applications with Python, Django, and PostgreSQL. I also work with computer vision to detect road damage.</p>
+          <div className="actions">
+            <a className="button primary" href="#projects">View projects<ArrowRight /></a>
+            <a className="button" href="#contact"><Mail />Get in touch</a>
+          </div>
+          <div className="socials">
+            <a href={gitHubUrl} target="_blank" rel="noreferrer"><Github /> GitHub</a>
+            <a href={linkedInUrl} target="_blank" rel="noreferrer"><Linkedin /> LinkedIn</a>
+          </div>
         </div>
-        <div className="socials">
-          <a href={gitHubUrl} target="_blank" rel="noreferrer"><Github /> GitHub</a>
-          <a href={linkedInUrl} target="_blank" rel="noreferrer"><Linkedin /> LinkedIn</a>
+        <div className="portrait">
+          <div className="portrait-crop">
+            <img src="/rama-thinking.webp" alt="Rama Sivaji" width="720" height="1080" fetchpriority="high" />
+          </div>
         </div>
       </div>
-      <div className="portrait">
-        <div className="portrait-crop">
-          <img src="/rama-thinking.webp" alt="Rama Sivaji" width="720" height="1080" fetchPriority="high" />
-        </div>
-      </div>
+      <dl className="facts">
+        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
     </section>
   );
 }
@@ -179,7 +205,7 @@ function PdfPreview() {
 function Project({ project }) {
   const { title, link, description, tags, preview: Preview, icon: Icon } = project;
   return (
-    <article className={Preview ? "featured" : "project-row"}>
+    <article className={Preview ? "card featured" : "card"}>
       {Preview ? <Preview /> : <div className="project-icon"><Icon /></div>}
       <div className="project-info">
         <h3>{title}</h3>
@@ -199,24 +225,20 @@ function Project({ project }) {
 function Projects() {
   const [category, setCategory] = useState(categories[0]);
   const visible = projects.filter(project => category === categories[0] || project.category === category);
-  const featured = visible.filter(project => project.preview);
   return (
     <section className="projects section wrap" id="projects">
       <div className="heading">
         <h2>Selected projects</h2>
-        <label className="category">
-          <span className="sr-only">Filter projects</span>
-          <select value={category} onChange={event => setCategory(event.target.value)}>
-            {categories.map(name => <option key={name}>{name}</option>)}
-          </select>
-          <ChevronDown />
-        </label>
+        <div className="filters" role="group" aria-label="Filter projects">
+          {categories.map(name => (
+            <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>
+          ))}
+        </div>
       </div>
       <p role="status" className="sr-only">{visible.length === 1 ? "1 project" : `${visible.length} projects`} shown</p>
-      {featured.length > 0 && (
-        <div className="highlights">{featured.map(project => <Project key={project.title} project={project} />)}</div>
-      )}
-      {visible.filter(project => !project.preview).map(project => <Project key={project.title} project={project} />)}
+      <div className="project-grid">
+        {visible.map(project => <Project key={project.title} project={project} />)}
+      </div>
     </section>
   );
 }
@@ -233,7 +255,7 @@ function Background() {
       </section>
       <section className="section split" id="skills">
         <h2>Technical skills</h2>
-        <div>
+        <div className="skill-grid">
           {skills.map(group => (
             <div className="skill-group" key={group.title}>
               <h3>{group.title}</h3>
@@ -253,7 +275,7 @@ function Background() {
         </div>
       </section>
       <section className="section split" id="internships">
-        <h2>Internships<br /> &amp; education</h2>
+        <h2>Internships &amp; education</h2>
         <div className="timeline">
           <article>
             <div className="meta"><span>Internship</span>16 Feb 2026 – 15 Mar 2026</div>
@@ -311,10 +333,10 @@ function Contact() {
   }
 
   return (
-    <section className="contact" id="contact">
-      <div className="wrap section split">
-        <h2>Get in touch</h2>
+    <section className="wrap" id="contact">
+      <div className="contact">
         <div>
+          <h2>Get in touch</h2>
           <p>Hiring for a junior Python role or curious about a project?</p>
           <div className="email">
             <a href={`mailto:${email}`}>{email}</a>
@@ -324,17 +346,34 @@ function Contact() {
             <span role="status">{copied && "Copied"}</span>
           </div>
         </div>
+        <div className="actions">
+          <a className="button" href={linkedInUrl} target="_blank" rel="noreferrer"><Linkedin />LinkedIn</a>
+          <a className="button" href={gitHubUrl} target="_blank" rel="noreferrer"><Github />GitHub</a>
+        </div>
       </div>
     </section>
   );
 }
 
 function App() {
-  const [dark, setDark] = useState(false);
+  // index.html sets the initial class before first paint.
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {
+      // Storage can be unavailable in private browsing.
+    }
+  }
+
   return (
-    <div className={dark ? "app dark" : "app"} id="home">
+    <div className="app" id="home">
       <a className="skip" href="#projects">Skip to projects</a>
-      <Header dark={dark} toggleTheme={() => setDark(!dark)} />
+      <Header dark={dark} toggleTheme={toggleTheme} />
       <main>
         <Hero />
         <Projects />

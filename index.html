@@ -3,9 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Rama Sivaji | Python Backend Developer" />
+    <meta property="og:description" content="Projects, skills, internships and certifications of a computer science graduate focused on Python backend development." />
     <meta name="description" content="Kaisarlla Rama Sivaji is a computer science graduate seeking an entry-level Python backend role. Explore his projects, skills, internships, and certifications." />
     <title>Rama Sivaji | Python Backend Developer</title>
+    <script>
+      // Apply the saved or system theme before first paint.
+      let theme;
+      try { theme = localStorage.getItem("theme"); } catch {}
+      const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", theme ? theme === "dark" : prefersDark);
+    </script>
   </head>
   <body>
     <div id="root"></div>
